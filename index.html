@@ -7,26 +7,57 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>🛍️ Masaurhi Bazaar</h1>
-    <p>अपना मसौढ़ी, अपना बाजार</p>
-  </header>
 
-  <main>
-    <h2>मसौढ़ी का ऑनलाइन बाजार</h2>
-    <p>मसौढ़ी और आसपास के गाँवों का सामान अब ऑनलाइन।</p>
-    <input type="search" placeholder="सामान खोजें...">
-
-    <h2>हमारी कैटेगरी</h2>
-    <div class="categories">
-      <div>🛒 किराना</div>
-      <div>👕 कपड़े</div>
-      <div>🥦 सब्जियाँ</div>
-      <div>🍬 मिठाई</div>
-      <div>👟 जूते</div>
-      <div>🏠 घरेलू सामान</div>
+<header class="header">
+  <div class="brand">
+    <div class="logo">🛍️</div>
+    <div>
+      <h2>Masaurhi <span>Bazaar</span></h2>
+      <p>अपना मसौढ़ी, अपना बाजार</p>
     </div>
-  </main>
+    <div class="login">👤<small>Login</small></div>
+  </div>
+  <div class="search">
+    <span>🔍</span>
+    <input id="searchInput" placeholder="सामान खोजें...">
+  </div>
+</header>
+
+<nav class="categories" id="categories">
+  <button data-category="किराना"><b>🛒</b>किराना</button>
+  <button data-category="कपड़े"><b>👕</b>कपड़े</button>
+  <button data-category="सब्जियाँ"><b>🥦</b>सब्जियाँ</button>
+  <button data-category="मिठाई"><b>🍬</b>मिठाई</button>
+  <button data-category="जूते"><b>👟</b>जूते</button>
+  <button data-category="घरेलू सामान"><b>🏠</b>घरेलू सामान</button>
+  <button data-category="इलेक्ट्रॉनिक्स"><b>📱</b>इलेक्ट्रॉनिक्स</button>
+  <button data-category="सभी"><b>🎁</b>सभी सामान</button>
+</nav>
+
+<section class="banner">
+  <div>
+    <h1>मसौढ़ी का अपना<br>ऑनलाइन बाजार!</h1>
+    <p>अपने आसपास के दुकानदारों से खरीदारी करें।</p>
+    <button onclick="document.getElementById('products').scrollIntoView()">अभी खरीदें →</button>
+  </div>
+  <div class="banner-icon">🛍️</div>
+</section>
+
+<section class="offers">
+  <h2>🔥 आज के खास ऑफर</h2>
+  <p>बढ़िया सामान, शानदार कीमत!</p>
+</section>
+
+<h2 class="section-title" id="products">आपके लिए सामान</h2>
+<div class="product-grid" id="productList"></div>
+
+<nav class="bottom-nav">
+  <a href="#">🏠<small>होम</small></a>
+  <a href="#categories">▦<small>कैटेगरी</small></a>
+  <a href="#products">🛒<small>कार्ट <span id="cartCount">0</span></small></a>
+  <a href="#">👤<small>प्रोफाइल</small></a>
+</nav>
+
 <script src="app.js"></script>
 </body>
 </html>
