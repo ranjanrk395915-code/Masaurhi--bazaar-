@@ -1,63 +1,399 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masaurhi Bazaar</title>
-  <link rel="stylesheet" href="Style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masaurhi Bazaar - Online Shopping</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #f1f3f6; color: #212121; }
+
+  /* HEADER */
+  header {
+    background: #2874f0; color: #fff; padding: 12px 20px;
+    display: flex; align-items: center; gap: 15px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .logo { font-size: 22px; font-weight: bold; font-style: italic; }
+  .logo small { display: block; font-size: 11px; color: #ffe500; font-style: italic; }
+  .search-box { flex: 1; min-width: 200px; display: flex; }
+  .search-box input {
+    flex: 1; padding: 10px 14px; border: none; border-radius: 4px 0 0 4px; font-size: 15px; outline: none;
+  }
+  .search-box button {
+    padding: 0 18px; border: none; background: #fff; color: #2874f0;
+    font-weight: bold; cursor: pointer; border-radius: 0 4px 4px 0; font-size: 16px;
+  }
+  .header-btns { display: flex; gap: 12px; align-items: center; }
+  .btn-login {
+    background: #fff; color: #2874f0; padding: 8px 22px; border-radius: 3px;
+    font-weight: bold; cursor: pointer; border: none;
+  }
+  .cart-btn {
+    background: transparent; color: #fff; border: none; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500;
+  }
+  .cart-count {
+    background: #ff6161; border-radius: 50%; padding: 1px 7px; font-size: 12px; font-weight: bold;
+  }
+
+  /* CATEGORIES NAV */
+  .categories {
+    background: #fff; display: flex; overflow-x: auto; padding: 15px; gap: 30px;
+    justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.1);
+  }
+  .cat-item {
+    text-align: center; cursor: pointer; min-width: 80px;
+    transition: transform .2s;
+  }
+  .cat-item:hover { transform: translateY(-4px); color: #2874f0; }
+  .cat-item .icon { font-size: 30px; display: block; margin-bottom: 5px; }
+  .cat-item span.name { font-size: 13px; font-weight: 500; }
+
+  /* BANNER */
+  .banner {
+    margin: 15px; background: linear-gradient(135deg, #2874f0, #0d47a1);
+    color: #fff; padding: 40px; border-radius: 8px; text-align: center;
+  }
+  .banner h1 { font-size: 32px; margin-bottom: 10px; }
+  .banner p { font-size: 16px; opacity: .9; }
+
+  /* PRODUCTS */
+  .section-title {
+    margin: 25px 15px 15px; font-size: 22px; font-weight: 600; color: #212121;
+  }
+  .products {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px; padding: 0 15px 30px;
+  }
+  .product-card {
+    background: #fff; border-radius: 8px; overflow: hidden;
+    transition: transform .2s, box-shadow .2s; cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .product-img {
+    height: 180px; background: #f9f9f9; display: flex; align-items: center;
+    justify-content: center; font-size: 70px;
+  }
+  .product-info { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+  .product-name { font-size: 15px; font-weight: 500; margin-bottom: 6px; line-height: 1.3; }
+  .rating { color: #388e3c; font-size: 13px; margin-bottom: 8px; }
+  .price-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .price { font-size: 18px; font-weight: bold; }
+  .old-price { font-size: 13px; color: #888; text-decoration: line-through; }
+  .discount { font-size: 13px; color: #388e3c; font-weight: 600; }
+  .add-btn {
+    background: #fb641b; color: #fff; border: none; padding: 10px;
+    border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%;
+    margin-top: auto; transition: background .2s;
+  }
+  .add-btn:hover { background: #e65100; }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    display: none; z-index: 200;
+  }
+  .cart-overlay.active { display: block; }
+  .cart-panel {
+    position: fixed; top: 0; right: -420px; width: 100%; max-width: 420px;
+    height: 100%; background: #fff; z-index: 201;
+    display: flex; flex-direction: column; transition: right .3s;
+    box-shadow: -4px 0 20px rgba(0,0,0,.2);
+  }
+  .cart-panel.active { right: 0; }
+  .cart-header {
+    padding: 18px; border-bottom: 1px solid #e0e0e0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .cart-header h2 { font-size: 20px; }
+  .close-cart { background: none; border: none; font-size: 26px; cursor: pointer; color: #666; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 15px; }
+  .cart-item {
+    display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .cart-item-img {
+    width: 70px; height: 70px; background: #f5f5f5; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-info h4 { font-size: 14px; margin-bottom: 4px; }
+  .cart-item-info .cprice { font-weight: bold; color: #2874f0; margin-bottom: 8px; }
+  .qty-controls { display: flex; align-items: center; gap: 10px; }
+  .qty-controls button {
+    width: 26px; height: 26px; border: 1px solid #ccc; background: #fff;
+    border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: bold; color: #2874f0;
+  }
+  .qty-controls span { font-weight: 600; min-width: 20px; text-align: center; }
+  .remove-item {
+    background: none; border: none; color: #ff3b30; cursor: pointer; font-size: 20px;
+  }
+  .cart-footer { padding: 18px; border-top: 2px solid #f0f0f0; }
+  .total-row {
+    display: flex; justify-content: space-between; font-size: 18px;
+    font-weight: bold; margin-bottom: 15px;
+  }
+  .checkout-btn {
+    width: 100%; padding: 14px; background: #fb641b; color: #fff;
+    border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer;
+  }
+  .checkout-btn:hover { background: #e65100; }
+  .empty-cart { text-align: center; padding: 60px 20px; color: #888; }
+  .empty-cart .icon { font-size: 60px; margin-bottom: 15px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: #323232; color: #fff; padding: 12px 24px; border-radius: 6px;
+    font-size: 14px; z-index: 300; opacity: 0; transition: all .3s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  footer {
+    background: #172337; color: #fff; padding: 30px 20px; text-align: center;
+    margin-top: 20px;
+  }
+  footer h3 { color: #ffe500; margin-bottom: 10px; }
+  footer p { opacity: .8; font-size: 14px; margin: 4px 0; }
+
+  @media (max-width: 600px) {
+    .banner h1 { font-size: 22px; }
+    .search-box { order: 3; flex-basis: 100%; }
+  }
+</style>
 </head>
 <body>
 
-<header class="header">
-  <div class="brand">
-    <div class="logo">🛍️</div>
-    <div>
-      <h2>Masaurhi <span>Bazaar</span></h2>
-      <p>अपना मसौढ़ी, अपना बाजार</p>
-    </div>
-    <div class="login">👤<small>Login</small></div>
+<header>
+  <div class="logo">Masaurhi Bazaar<small>Explore Plus ✨</small></div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="मसौढ़ी बाज़ार में खोजें..." onkeyup="searchProducts()">
+    <button onclick="searchProducts()">🔍</button>
   </div>
-  <div class="search">
-    <span>🔍</span>
-    <input id="searchInput" placeholder="सामान खोजें...">
+  <div class="header-btns">
+    <button class="btn-login">Login</button>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
   </div>
 </header>
 
-<nav class="categories" id="categories">
-  <button data-category="किराना"><b>🛒</b>किराना</button>
-  <button data-category="कपड़े"><b>👕</b>कपड़े</button>
-  <button data-category="सब्जियाँ"><b>🥦</b>सब्जियाँ</button>
-  <button data-category="मिठाई"><b>🍬</b>मिठाई</button>
-  <button data-category="जूते"><b>👟</b>जूते</button>
-  <button data-category="घरेलू सामान"><b>🏠</b>घरेलू सामान</button>
-  <button data-category="इलेक्ट्रॉनिक्स"><b>📱</b>इलेक्ट्रॉनिक्स</button>
-  <button data-category="सभी"><b>🎁</b>सभी सामान</button>
-</nav>
+<div class="categories" id="categoryBar">
+  <div class="cat-item" onclick="filterCategory('All')"><span class="icon">🛍️</span><span class="name">All</span></div>
+  <div class="cat-item" onclick="filterCategory('Electronics')"><span class="icon">📱</span><span class="name">Electronics</span></div>
+  <div class="cat-item" onclick="filterCategory('Fashion')"><span class="icon">👕</span><span class="name">Fashion</span></div>
+  <div class="cat-item" onclick="filterCategory('Grocery')"><span class="icon">🥛</span><span class="name">Grocery</span></div>
+  <div class="cat-item" onclick="filterCategory('Home')"><span class="icon">🏠</span><span class="name">Home</span></div>
+  <div class="cat-item" onclick="filterCategory('Beauty')"><span class="icon">💄</span><span class="name">Beauty</span></div>
+  <div class="cat-item" onclick="filterCategory('Sports')"><span class="icon">⚽</span><span class="name">Sports</span></div>
+</div>
 
-<section class="banner">
-  <div>
-    <h1>मसौढ़ी का अपना<br>ऑनलाइन बाजार!</h1>
-    <p>अपने आसपास के दुकानदारों से खरीदारी करें।</p>
-    <button onclick="document.getElementById('products').scrollIntoView()">अभी खरीदें →</button>
+<div class="banner">
+  <h1>मसौढ़ी बाज़ार में आपका स्वागत है!</h1>
+  <p>घर बैठे खरीदारी करें - बेहतरीन दाम, तेज़ डिलीवरी 🚚</p>
+</div>
+
+<h2 class="section-title" id="sectionTitle">🔥 Popular Products</h2>
+<div class="products" id="productGrid"></div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>Your Cart 🛒</h2>
+    <button class="close-cart" onclick="toggleCart()">&times;</button>
   </div>
-  <div class="banner-icon">🛍️</div>
-</section>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="total-row">
+      <span>Total:</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+  </div>
+</div>
 
-<section class="offers">
-  <h2>🔥 आज के खास ऑफर</h2>
-  <p>बढ़िया सामान, शानदार कीमत!</p>
-</section>
+<div class="toast" id="toast">Added to cart!</div>
 
-<h2 class="section-title" id="products">आपके लिए सामान</h2>
-<div class="product-grid" id="productList"></div>
+<footer>
+  <h3>Masaurhi Bazaar</h3>
+  <p>📍 Masaurhi, Patna, Bihar - 804452</p>
+  <p>📞 Customer Care: 1800-000-000</p>
+  <p style="margin-top:15px; opacity:.6;">© 2025 Masaurhi Bazaar. सभी अधिकार सुरक्षित।</p>
+</footer>
 
-<nav class="bottom-nav">
-  <a href="#">🏠<small>होम</small></a>
-  <a href="#categories">▦<small>कैटेगरी</small></a>
-  <a href="#products">🛒<small>कार्ट <span id="cartCount">0</span></small></a>
-  <a href="#">👤<small>प्रोफाइल</small></a>
-</nav>
+<script>
+// ============ PRODUCT DATA ============
+const products = [
+  { id: 1, name: "Smartphone 5G (128GB)", price: 12999, oldPrice: 15999, rating: 4.3, icon: "📱", category: "Electronics" },
+  { id: 2, name: "Wireless Bluetooth Earbuds", price: 1499, oldPrice: 2999, rating: 4.1, icon: "🎧", category: "Electronics" },
+  { id: 3, name: "Smart LED TV 32 inch", price: 13999, oldPrice: 17999, rating: 4.4, icon: "📺", category: "Electronics" },
+  { id: 4, name: "Men's Cotton T-Shirt", price: 399, oldPrice: 799, rating: 4.2, icon: "👕", category: "Fashion" },
+  { id: 5, name: "Women's Kurta Set", price: 899, oldPrice: 1599, rating: 4.5, icon: "👗", category: "Fashion" },
+  { id: 6, name: "Running Sports Shoes", price: 1299, oldPrice: 2499, rating: 4.3, icon: "👟", category: "Fashion" },
+  { id: 7, name: "Basmati Rice 5kg", price: 599, oldPrice: 750, rating: 4.6, icon: "🍚", category: "Grocery" },
+  { id: 8, name: "Cooking Oil 1L (Pack of 2)", price: 320, oldPrice: 400, rating: 4.2, icon: "🫗", category: "Grocery" },
+  { id: 9, name: "Tea Powder 500g", price: 249, oldPrice: 320, rating: 4.4, icon: "🍵", category: "Grocery" },
+  { id: 10, name: "Non-Stick Cookware Set", price: 1499, oldPrice: 2499, rating: 4.1, icon: "🍳", category: "Home" },
+  { id: 11, name: "Cotton Bedsheet (Double)", price: 699, oldPrice: 1299, rating: 4.3, icon: "🛏️", category: "Home" },
+  { id: 12, name: "LED Table Lamp", price: 549, oldPrice: 899, rating: 4.0, icon: "💡", category: "Home" },
+  { id: 13, name: "Face Wash Combo Pack", price: 349, oldPrice: 599, rating: 4.2, icon: "🧴", category: "Beauty" },
+  { id: 14, name: "Perfume 100ml", price: 799, oldPrice: 1499, rating: 4.5, icon: "🌸", category: "Beauty" },
+  { id: 15, name: "Cricket Bat (Kashmir Willow)", price: 1099, oldPrice: 1899, rating: 4.4, icon: "🏏", category: "Sports" },
+  { id: 16, name: "Football Size 5", price: 599, oldPrice: 999, rating: 4.2, icon: "⚽", category: "Sports" },
+];
 
-<script src="app.js"></script>
+let cart = JSON.parse(localStorage.getItem('masaurhiCart')) || [];
+let currentCategory = 'All';
+let searchQuery = '';
+
+// ============ RENDER PRODUCTS ============
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  let list = products.filter(p => {
+    const matchCat = currentCategory === 'All' || p.category === currentCategory;
+    const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="text-align:center; padding:40px; grid-column:1/-1; color:#888;">कोई प्रोडक्ट नहीं मिला 😕</p>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const disc = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+    return `
+      <div class="product-card">
+        <div class="product-img">${p.icon}</div>
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="rating">⭐ ${p.rating}</div>
+          <div class="price-row">
+            <span class="price">₹${p.price.toLocaleString('en-IN')}</span>
+            <span class="old-price">₹${p.oldPrice.toLocaleString('en-IN')}</span>
+            <span class="discount">${disc}% off</span>
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ CATEGORY & SEARCH ============
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.getElementById('sectionTitle').textContent = cat === 'All' ? '🔥 Popular Products' : `📦 ${cat}`;
+  renderProducts();
+}
+
+function searchProducts() {
+  searchQuery = document.getElementById('searchInput').value;
+  renderProducts();
+}
+
+// ============ CART LOGIC ============
+function addToCart(id) {
+  const prod = products.find(p => p.id === id);
+  const existing = cart.find(item => item.id === id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ ...prod, qty: 1 });
+  }
+  saveCart();
+  showToast(`✅ ${prod.name} cart में जोड़ा गया`);
+}
+
+function saveCart() {
+  localStorage.setItem('masaurhiCart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+
+  const cartItems = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    cartItems.innerHTML = `
+      <div class="empty-cart">
+        <div class="icon">🛒</div>
+        <p>आपका कार्ट खाली है</p>
+        <p style="font-size:13px; margin-top:8px;">शॉपिंग शुरू करें!</p>
+      </div>`;
+    document.getElementById('cartTotal').textContent = '₹0';
+    return;
+  }
+
+  cartItems.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img">${item.icon}</div>
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <div class="cprice">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+        <div class="qty-controls">
+          <button onclick="changeQty(${item.id}, -1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${item.id}, 1)">+</button>
+        </div>
+      </div>
+      <button class="remove-item" onclick="removeFromCart(${item.id})">🗑️</button>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  document.getElementById('cartTotal').textContent = '₹' + total.toLocaleString('en-IN');
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    cart = cart.filter(i => i.id !== id);
+  }
+  saveCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  showToast('🗑️ Item removed');
+}
+
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('active');
+  document.getElementById('cartOverlay').classList.toggle('active');
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    showToast('⚠️ कार्ट खाली है!');
+    return;
+  }
+  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  alert(`🎉 Order Confirmed!\n\nTotal Amount: ₹${total.toLocaleString('en-IN')}\n\nआपके order की डिलीवरी मसौढ़ी बाज़ार से होगी।\nधन्यवाद!`);
+  cart = [];
+  saveCart();
+  toggleCart();
+}
+
+// ============ TOAST ============
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============ INIT ============
+renderProducts();
+updateCartUI();
+</script>
 </body>
 </html>
