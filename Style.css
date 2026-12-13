@@ -197,3 +197,34 @@ body {
     margin: auto;
   }
 }
+.photo-box {
+  height: 145px;
+  position: relative;
+  overflow: hidden;
+  background: #f5f6fa;
+  border-radius: 9px;
+}
+
+.photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.discount {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: #ed1717;
+  color: white;
+  padding: 6px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.product-card del {
+  color: #888;
+  font-size: 13px;
+  margin-left: 5px;
+}
